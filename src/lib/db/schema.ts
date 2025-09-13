@@ -1,16 +1,18 @@
-import { pgTable, serial, text, decimal, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, numeric, timestamp } from 'drizzle-orm/pg-core';
+import { InferSelectModel, InferInsertModel } from 'drizzle-orm';
 
 export const products = pgTable('products', {
   id: serial('id').primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(),
+  name: text('name').notNull(),
   description: text('description'),
-  price: decimal('price', { precision: 10, scale: 2 }).notNull(),
-  image: varchar('image', { length: 500 }),
-  category: varchar('category', { length: 100 }),
-  brand: varchar('brand', { length: 100 }),
-  createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow(),
+  price: numeric('price', { precision: 10, scale: 2 }).notNull(),
+  image: text('image'),
+  category: text('category'),
+  brand: text('brand'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
-export type Product = typeof products.$inferSelect;
-export type NewProduct = typeof products.$inferInsert;
+// ✅ Export TS types
+export type Product = InferSelectModel<typeof products>;  // a row returned from SELECT
+export type NewProduct = InferInsertModel<typeof products>; // shape for INSERT
